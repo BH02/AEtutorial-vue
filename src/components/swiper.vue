@@ -1,57 +1,69 @@
 <template>
-  <swiper ref="mySwiper" :options="swiperOptions">
-    <swiper-slide v-for="pic in picList" :key="pic.id">
+  <div ref="swiperEl" class="swiper topPic">
+    <div class="swiper-wrapper">
+      <div v-for="pic in picList" :key="pic.id" class="swiper-slide">
         <img :src="pic.url">
-    </swiper-slide>
-    <div class="swiper-pagination" slot="pagination"></div>
-  </swiper>
+      </div>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
 </template>
 <script>
+import Swiper from 'swiper'
+import { Autoplay, Pagination } from 'swiper/modules/index.mjs'
+import 'swiper/swiper.css'
+import 'swiper/modules/pagination.css'
+
 export default {
   name: 'carrousel',
   data() {
     return {
-      swiperOptions: {
-        pagination: '.swiper-pagination',
-        loop:true,
-        autoplay:3000,
-      },
-      picList:[
+      picList: [
         {
-          id:'00',
-          url:require('../assets/slide_1.gif')
+          id: '00',
+          url: require('../assets/slide_1.gif')
         },
         {
-          id:'01',
-          url:require('../assets/loop2.png')
+          id: '01',
+          url: require('../assets/loop2.png')
         },
         {
-          id:'02',
-          url:require('../assets/loop3.png')
+          id: '02',
+          url: require('../assets/loop3.png')
         },
         {
-          id:'03',
-          url:require('../assets/slide_10.gif')
+          id: '03',
+          url: require('../assets/slide_10.gif')
         },
         {
-          id:'04',
-          url:require('../assets/slide_7.gif')
-        },
+          id: '04',
+          url: require('../assets/slide_7.gif')
+        }
       ]
     }
   },
-  computed: {
-    swiper() {
-      return this.$refs.mySwiper.$swiper
-    }
-  },
   mounted() {
-    this.swiper.slideTo(3, 1000, false)
+    this.swiperInstance = new Swiper(this.$refs.swiperEl, {
+      modules: [Autoplay, Pagination],
+      loop: true,
+      autoplay: { delay: 3000 },
+      pagination: {
+        el: this.$refs.swiperEl.querySelector('.swiper-pagination'),
+        clickable: true
+      }
+    })
+    this.swiperInstance.slideTo(3, 1000, false)
+  },
+  beforeDestroy() {
+    if (this.swiperInstance) {
+      this.swiperInstance.destroy(true, true)
+      this.swiperInstance = null
+    }
   }
 }
 </script>
 <style scoped>
-.swiper-container{
+.topPic{
     width: 80%;
     height: 40vh;
     overflow: hidden;
